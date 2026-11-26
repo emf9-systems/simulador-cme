@@ -132,7 +132,7 @@
       short: 'Una partida por motor; M2 parte 20 s después',
       reqs: ['A.- Debe cortar fase y neutro en ambos circuitos (Control y Potencia).', 'B.- Debe tener un botón de partida de cada motor y solo uno de detención.', 'C.- Debe tener una luz piloto de energizado y otras de funcionamiento de cada motor.', 'D.- Tiempo de funcionamiento de motor 2 (20 seg.)'],
       roles: { start1: 'NA', start2: 'NA', stop: 'NC' },
-      explain: 'Cada motor se pide por separado (optativo). PARTIDA 1 energiza K1, que se autorretiene. PARTIDA 2 energiza K3, que se usa como relé auxiliar: se autorretiene y alimenta la bobina del TEM. K2 se alimenta por el contacto 17-28 del TEM, que se cierra cuando se cumple el tiempo: M2 parte 20 s después de pedirlo. Un solo botón de DETENCIÓN está antes de todas las ramas y apaga todo. Se usa K3 porque el TEM no tiene contacto propio para autorretenerse.',
+      explain: 'Cada motor se pide por separado (optativo). PARTIDA 1 energiza K1, que se autorretiene. PARTIDA 2 energiza K3, que se usa como relé auxiliar: se autorretiene con uno de sus contactos principales (R3-U3), porque en este tablero K3 no tiene un 13-14 disponible, y alimenta la bobina del TEM. K2 se alimenta por el contacto 17-28 del TEM, que se cierra cuando se cumple el tiempo: M2 parte 20 s después de pedirlo. Un solo botón de DETENCIÓN está antes de todas las ramas y apaga todo. Se usa K3 porque el TEM no tiene contacto propio para autorretenerse. Como K3 no mueve ningún motor, sus contactos principales quedan libres para usarlos en el mando.',
       script(c, T) {
         c.energize(); c.wait(1); c.expect(0, 0, 'Al energizar, los dos motores están detenidos');
         c.press('start1'); c.expect(1, 0, 'PARTIDA 1 enciende solo M1'); c.wait(3); c.expect(1, 0, 'M2 no parte solo');
@@ -146,17 +146,18 @@
         c.press('stop'); c.expect(0, 0, 'DETENCIÓN apaga M2');
         c.deenergize(); c.expect(0, 0, 'Al bajar los automáticos se apaga todo');
       },
-      wiring: [['b1.P2', 'b1.S3'], ['b1.S4', 'k1.A1'], ['b1.P2', 'k1.13'], ['k1.14', 'k1.A1'], ['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1'], ['b1.P2', 'k3.13'], ['k3.14', 'k3.A1'], ['k3.A1', 'tm.A1'], ['k3.A1', 'tm.17'], ['tm.28', 'k2.A1'], ['k3.A2', 'tm.A2']],
+      wiring: [['b1.P2', 'b1.S3'], ['b1.S4', 'k1.A1'], ['b1.P2', 'k1.13'], ['k1.14', 'k1.A1'], ['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1'], ['b1.P2', 'k3.R'], ['k3.U', 'k3.A1'], ['k3.A1', 'tm.A1'], ['k3.A1', 'tm.17'], ['tm.28', 'k2.A1'], ['k3.A2', 'tm.A2']],
       ladder: [
         [{ k: 'PBNC', l: 'S0' }, { par: [[{ k: 'PBNO', l: 'S1' }], [{ k: 'NO', l: 'K1', s: '13-14' }]] }, { k: 'COIL', l: 'K1' }],
-        [{ k: 'WIRE', l: 'después de S0' }, { par: [[{ k: 'PBNO', l: 'S2' }], [{ k: 'NO', l: 'K3', s: '13-14' }]] }, { k: 'COIL', l: 'K3' }],
+        [{ k: 'WIRE', l: 'después de S0' }, { par: [[{ k: 'PBNO', l: 'S2' }], [{ k: 'NO', l: 'K3', s: 'R3-U3' }]] }, { k: 'COIL', l: 'K3' }],
         [{ k: 'WIRE', l: 'en paralelo con K3' }, { k: 'COIL', l: 'TEM', s: 'A1-A2' }],
         [{ k: 'WIRE', l: 'desde K3 A1' }, { k: 'TNO', l: 'TEM', s: '17-28' }, { k: 'COIL', l: 'K2' }],
         [{ k: 'WIRE', l: 'fase mando' }, { k: 'LAMP', l: 'H0', s: 'energizado' }],
         [{ k: 'WIRE', l: 'en paralelo con K1 / K2' }, { k: 'LAMP', l: 'H1 / H2', s: 'M1 / M2' }]
       ],
       qs: [
-        ['¿Para qué usaste K3 si solo hay dos motores?', 'Como relé auxiliar: el temporizador no tiene contacto auxiliar propio para autorretenerse, así que K3 "recuerda" que se pidió M2 (se autorretiene con 13-14) y mantiene energizado el TEM mientras cuenta.'],
+        ['¿Para qué usaste K3 si solo hay dos motores?', 'Como relé auxiliar: el temporizador no tiene contacto auxiliar propio para autorretenerse, así que K3 "recuerda" que se pidió M2 (se autorretiene con su contacto principal R3-U3, ya que los bornes "K3 13-14" del tablero en realidad son el 97-98 del térmico) y mantiene energizado el TEM mientras cuenta.'],
+        ['¿Se puede usar un contacto principal en el circuito de mando?', 'Sí. Es un contacto NA igual que el 13-14, solo que está hecho para más corriente. Si el contactor no se usa para un motor, sus contactos principales quedan libres para el mando.'],
         ['¿Qué contacto del TEM usaste y cómo funciona?', 'El 17-28 (contacto "triángulo"). Está abierto al energizar la bobina y se cierra cuando se cumple el tiempo ajustado (más una pausa de unos 50-100 ms). Funciona como un temporizador a la conexión.'],
         ['¿Por qué basta con un solo botón de detención?', 'Porque está en serie al comienzo de todas las ramas de mando. Al abrirlo se cae toda la autorretención (K1 y K3) y con ellas el TEM y K2.'],
         ['¿Qué diferencia hay entre 17-18 y 17-28?', '17-18 se cierra al energizar y se abre al cumplir el tiempo (sirve para "funcionar durante un tiempo"). 17-28 se cierra después del tiempo (sirve para "funcionar después de un tiempo"). Nunca están cerrados los dos a la vez.']
@@ -168,7 +169,7 @@
       short: 'M2 parte 25 s cuando falla M1 (relé térmico)',
       reqs: ['A.- Debe cortar fase y neutro en ambos circuitos (Control y Potencia).', 'B.- Debe tener un botón de partida de cada motor y solo uno de detención.', 'C.- Debe tener una luz piloto de energizado y otras de funcionamiento de cada motor.', 'D.- Tiempo de funcionamiento de motor 2 (25 seg.)'],
       roles: { start1: 'NA', stop: 'NC' },
-      explain: 'La "falla" del motor 1 es el disparo del relé térmico (sobrecarga). K1 se parte con PARTIDA 1, se autorretiene y pasa por el contacto 95-96 (NC) del térmico: si el térmico dispara, se abre 95-96 y M1 se detiene. Al mismo tiempo se cierra 97-98 (NA), que energiza K3 (relé auxiliar que se autorretiene) y el TEM. K2 se alimenta por 17-18 del TEM, así que M2 funciona 25 s y se detiene. PARTIDA 2 está en paralelo con 97-98 para poder pedir M2 a mano. DETENCIÓN apaga todo.',
+      explain: 'La "falla" del motor 1 es el disparo del relé térmico (sobrecarga). K1 se parte con PARTIDA 1, se autorretiene y pasa por el contacto 95-96 (NC) del térmico: si el térmico dispara, se abre 95-96 y M1 se detiene. Al mismo tiempo se cierra 97-98 (NA). Ojo: en este tablero el 97-98 está en los bornes rotulados "K3 13-14". Ese contacto energiza K3 (relé auxiliar que se autorretiene con su contacto principal R3-U3) y el TEM. K2 se alimenta por 17-18 del TEM, así que M2 funciona 25 s y se detiene. PARTIDA 2 está en paralelo con 97-98 para poder pedir M2 a mano. DETENCIÓN apaga todo.',
       script(c, T) {
         c.energize(); c.wait(1); c.expect(0, 0, 'Al energizar, los dos motores están detenidos');
         c.press('start1'); c.expect(1, 0, 'PARTIDA 1 enciende M1'); c.wait(3); c.expect(1, 0, 'M2 sigue detenido mientras M1 funciona bien');
@@ -181,19 +182,19 @@
         c.press('stop'); c.expect(0, 0, 'DETENCIÓN apaga M1');
         c.deenergize(); c.expect(0, 0, 'Al bajar los automáticos se apaga todo');
       },
-      wiring: [['b1.P2', 'b1.S3'], ['b1.S4', 'rt.95'], ['b1.P2', 'k1.13'], ['k1.14', 'rt.95'], ['rt.96', 'k1.A1'], ['b1.P2', 'rt.97'], ['rt.98', 'k3.A1'], ['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1'], ['b1.P2', 'k3.13'], ['k3.14', 'k3.A1'], ['k3.A1', 'tm.A1'], ['k3.A1', 'tm.17'], ['tm.18', 'k2.A1'], ['k3.A2', 'tm.A2']],
+      wiring: [['b1.P2', 'b1.S3'], ['b1.S4', 'rt.95'], ['b1.P2', 'k1.13'], ['k1.14', 'rt.95'], ['rt.96', 'k1.A1'], ['b1.P2', 'rt.97'], ['rt.98', 'k3.A1'], ['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1'], ['b1.P2', 'k3.R'], ['k3.U', 'k3.A1'], ['k3.A1', 'tm.A1'], ['k3.A1', 'tm.17'], ['tm.18', 'k2.A1'], ['k3.A2', 'tm.A2']],
       ladder: [
         [{ k: 'PBNC', l: 'S0' }, { par: [[{ k: 'PBNO', l: 'S1' }], [{ k: 'NO', l: 'K1', s: '13-14' }]] }, { k: 'NC', l: 'F1', s: '95-96' }, { k: 'COIL', l: 'K1' }],
-        [{ k: 'WIRE', l: 'después de S0' }, { par: [[{ k: 'NO', l: 'F1', s: '97-98' }], [{ k: 'PBNO', l: 'S2' }], [{ k: 'NO', l: 'K3', s: '13-14' }]] }, { k: 'COIL', l: 'K3' }],
+        [{ k: 'WIRE', l: 'después de S0' }, { par: [[{ k: 'NO', l: 'F1', s: '97-98*' }], [{ k: 'PBNO', l: 'S2' }], [{ k: 'NO', l: 'K3', s: 'R3-U3' }]] }, { k: 'COIL', l: 'K3' }],
         [{ k: 'WIRE', l: 'en paralelo con K3' }, { k: 'COIL', l: 'TEM', s: 'A1-A2' }],
         [{ k: 'WIRE', l: 'desde K3 A1' }, { k: 'TNC', l: 'TEM', s: '17-18' }, { k: 'COIL', l: 'K2' }],
         [{ k: 'WIRE', l: 'fase mando' }, { k: 'LAMP', l: 'H0', s: 'energizado' }],
         [{ k: 'WIRE', l: 'en paralelo con K1 / K2' }, { k: 'LAMP', l: 'H1 / H2', s: 'M1 / M2' }]
       ],
       qs: [
-        ['¿Cómo "sabe" el circuito que falló el motor 1?', 'Por el relé térmico. Si M1 se sobrecarga, el térmico dispara: abre 95-96 (que está en serie con la bobina de K1, por eso M1 se detiene) y cierra 97-98, que da la señal para que parta M2.'],
+        ['¿Cómo "sabe" el circuito que falló el motor 1?', 'Por el relé térmico. Si M1 se sobrecarga, el térmico dispara: abre 95-96 (que está en serie con la bobina de K1, por eso M1 se detiene) y cierra 97-98, que da la señal para que parta M2. En el tablero del lab el 97-98 está cableado en los bornes rotulados K3 13-14.'],
         ['¿Por qué el contacto 95-96 va en el circuito de mando y no en el de fuerza?', 'Porque los contactos del térmico son auxiliares y de poca corriente. El térmico no corta el motor directamente: abre el mando, se cae la bobina de K1 y es el contactor el que desconecta el motor.'],
-        ['¿Para qué sirve K3 en este circuito?', 'Es un relé auxiliar que se autorretiene cuando llega la señal de falla (o PARTIDA 2). Así el TEM sigue energizado aunque se reponga el térmico, y M2 cumple su tiempo una sola vez hasta que se pulse DETENCIÓN.'],
+        ['¿Para qué sirve K3 en este circuito?', 'Es un relé auxiliar que se autorretiene (con R3-U3) cuando llega la señal de falla (o PARTIDA 2). Así el TEM sigue energizado aunque se reponga el térmico, y M2 cumple su tiempo una sola vez hasta que se pulse DETENCIÓN.'],
         ['Después de la falla, ¿cómo se vuelve a partir M1?', 'Hay que reponer (rearmar) el relé térmico con su botón de reset para que se vuelva a cerrar 95-96, pulsar DETENCIÓN para reiniciar y luego PARTIDA 1.']
       ]
     }

@@ -63,15 +63,16 @@
   // columna derecha
   add('k3.A1', 1110, 360, COL.red, 'A1', 'Bobina de K3, borne A1.', 'K3 A1');
   add('k3.A2', 1110, 410, COL.black, 'A2', 'Bobina de K3, borne A2.', 'K3 A2');
-  const AUX = [['k3', 470, 'K3 13-14'], ['k2', 530, 'K2 13-14'], ['k1', 590, 'K1 13-14']];
+  const AUX = [['k2', 530, 'K2 13-14'], ['k1', 590, 'K1 13-14']];
   AUX.forEach(([k, y, l]) => {
     add(k + '.13', 1060, y, COL.black, '13', 'Contacto auxiliar NA (normalmente abierto) de ' + k.toUpperCase() + ': se cierra cuando la bobina está energizada. Sirve para la autorretención.', k.toUpperCase() + ' 13');
     add(k + '.14', 1120, y, COL.black, '14', 'Contacto auxiliar NA de ' + k.toUpperCase() + ' (otro extremo).', k.toUpperCase() + ' 14');
   });
   add('rt.95', 1060, 650, COL.black, '95', 'Relé térmico, contacto NC 95-96: cerrado normalmente, se ABRE cuando el térmico dispara (sobrecarga).', 'R.TERM 95');
   add('rt.96', 1120, 650, COL.black, '96', 'Relé térmico, contacto NC 95-96 (otro extremo).', 'R.TERM 96');
-  add('rt.97', 1060, 710, COL.black, '97', 'Relé térmico, contacto NA 97-98: abierto normalmente, se CIERRA cuando el térmico dispara. (En la foto del tablero solo aparece 95-96 rotulado; ver Ayuda.)', 'R.TERM 97');
-  add('rt.98', 1120, 710, COL.black, '98', 'Relé térmico, contacto NA 97-98 (otro extremo).', 'R.TERM 98');
+  // En el tablero real los bornes rotulados "K3 13-14" están cableados al 97-98 del relé térmico.
+  add('rt.97', 1060, 470, COL.black, '13', 'Rotulado "K3 13-14", pero en el tablero real está cableado al contacto NA 97-98 del relé térmico: abierto normalmente, se CIERRA cuando el térmico dispara (falla). K3 NO tiene contacto auxiliar disponible.', 'K3 13-14 (= R.TERM 97-98)');
+  add('rt.98', 1120, 470, COL.black, '14', 'Rotulado "K3 13-14", pero es el otro extremo del 97-98 del relé térmico.', 'K3 13-14 (= R.TERM 97-98)');
 
   // botoneras
   ['b1', 'b2'].forEach((b, i) => {

@@ -48,8 +48,10 @@
     if (s.q1.on) w.push(['q1.L1', 'q1.R'], ['q1.L2', 'q1.S'], ['q1.L3', 'q1.T']);
     if (s.q2.on) w.push(['q2.I1', 'q2.O1'], ['q2.I2', 'q2.O2']);
     CONTACTORS.forEach(k => {
-      if (s[k].on) w.push([k + '.R', k + '.U'], [k + '.S', k + '.V'], [k + '.T', k + '.W'], [k + '.13', k + '.14']);
+      if (s[k].on) w.push([k + '.R', k + '.U'], [k + '.S', k + '.V'], [k + '.T', k + '.W']);
     });
+    // K1 y K2 tienen su auxiliar 13-14 en el tablero. Los bornes "K3 13-14" están cableados al 97-98 del térmico.
+    ['k1', 'k2'].forEach(k => { if (s[k].on) w.push([k + '.13', k + '.14']); });
     if (s.rt.trip) w.push(['rt.97', 'rt.98']); else w.push(['rt.95', 'rt.96']);
     if (s.tm.on && s.tm.t < s.tm.T) w.push(['tm.17', 'tm.18']);
     if (s.tm.on && s.tm.t >= s.tm.T + TRANSITION) w.push(['tm.17', 'tm.28']);
