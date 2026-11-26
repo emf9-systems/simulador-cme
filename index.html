@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador Lab CME</title>
+<meta name="description" content="Simulador del laboratorio de Control de Máquinas Eléctricas: contactores, temporizador, relé térmico, botoneras, luces piloto y ampolletas, con los ejercicios CADe_SIMU 2026 y prueba práctica con corrección automática.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">⚙️ Simulador de laboratorio · <b>Control de Máquinas Eléctricas</b></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="bench" class="active">🔧 Banco de trabajo</button>
+    <button data-tab="practice">🧪 Prueba práctica</button>
+    <button data-tab="study">📚 Estudio</button>
+    <button data-tab="equip">📷 Equipos</button>
+    <button data-tab="help">❔ Ayuda</button>
+  </nav>
+</header>
+
+<main>
+  <section id="benchView" class="benchView">
+    <div class="benchLeft">
+      <div class="toolbar">
+        <span class="muted small">Clic en un borne y luego en otro para unirlos con un cable · clic en un cable para quitarlo · Esc cancela · Ctrl+Z deshace</span>
+      </div>
+      <div class="svgWrap"><svg id="bench" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    </div>
+    <aside class="side">
+      <div class="card exam" id="examCard" hidden></div>
+      <div class="card">
+        <h3>Herramientas</h3>
+        <div class="colors" id="colors" title="Color del próximo cable"></div>
+        <div class="row">
+          <button class="btn small" id="btnUndo">↶ Deshacer</button>
+          <button class="btn small ghost" id="btnClear">🗑 Quitar todos los cables</button>
+          <button class="btn small ghost" id="btnReset" title="Baja los automáticos, apaga la fuente, repone el térmico y libera la emergencia">⟲ Reiniciar equipos</button>
+        </div>
+        <div class="row">
+          <label>Velocidad
+            <select id="speed"><option value="1">×1 (tiempo real)</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option></select></label>
+          <button class="btn small ghost" id="btnPause">⏸ Pausar</button>
+        </div>
+        <div class="row">
+          <label class="grow">Temporizador TEM (TIME Y): <b id="tLabel">10 s</b>
+            <input type="range" id="tSlider" min="1" max="60" step="1" value="10"></label>
+        </div>
+        <p class="muted small" id="wireCount"></p>
+      </div>
+      <div class="card">
+        <h3>Borne <span class="muted small">(pasa el mouse sobre un borne)</span></h3>
+        <div id="jackInfo" class="muted small">Aquí verás qué es cada borne, qué cables tiene y si llega fase o neutro (como un probador de tensión).</div>
+      </div>
+      <div class="card">
+        <h3>Mensajes</h3>
+        <ul id="log" class="log"><li class="muted">Enciende la fuente (selector On) y sube los automáticos para energizar.</li></ul>
+      </div>
+    </aside>
+  </section>
+
+  <section id="practiceView" class="page" hidden></section>
+  <section id="studyView" class="page" hidden></section>
+  <section id="equipView" class="page" hidden></section>
+  <section id="helpView" class="page" hidden></section>
+</main>
+
+<div id="modal" class="modal" hidden><div class="modalIn"><button class="close" id="modalClose" aria-label="Cerrar">✕</button><div id="modalBody"></div></div></div>
+
+<script src="js/sim.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/bench.js"></script>
+<script src="js/study.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
