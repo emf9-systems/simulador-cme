@@ -82,6 +82,11 @@
     return `<table class="wt"><thead><tr><th>#</th><th>Desde</th><th>Hasta</th></tr></thead><tbody>${pairs.map((p, i) => `<tr><td>${i + 1}</td><td>${nm(p[0])}</td><td>${nm(p[1])}</td></tr>`).join('')}</tbody></table>`;
   }
 
+  function stepsHTML(steps) {
+    const nm = id => L.JMAP[id] ? L.JMAP[id].short : id;
+    return '<ol class="steps">' + steps.map(st => `<li><b>${st.t}.</b> ${st.d}<ul class="small">${st.w.map(p => '<li>' + nm(p[0]) + ' → ' + nm(p[1]) + '</li>').join('')}</ul></li>`).join('') + '</ol>';
+  }
+
   /* ---------------- diagrama de tiempos del TEM ---------------- */
   function timerDiagram() {
     return `<svg class="diagram" viewBox="0 0 640 220">
@@ -130,9 +135,8 @@
         <h4>Cómo funciona la solución</h4><p>${e.explain}</p>
         <h4>Diagrama de mando (escalera)</h4>${ladder(e.ladder)}
         <p class="muted small">S0 = DETENCIÓN (NC), S1/S2 = PARTIDA (NA), H0/H1/H2 = luces piloto. El circuito de fuerza es igual en los 4 circuitos: Q1 (R y S) → contactos principales de K1 y K2 → ampolletas.</p>
-        <details><summary>Ver todas las conexiones en el banco (${X.BASE.length + e.wiring.length} cables)</summary>
-          <p class="small">Primero las conexiones comunes (alimentación, fuerza, luces y neutro de las bobinas) y después las propias de este circuito.</p>
-          ${wiringTable(X.BASE.concat(e.wiring))}</details>
+        <details><summary>Ver el armado paso a paso en el banco (${X.solutionPairs(e).length} cables)</summary>
+          ${stepsHTML(X.solutionSteps(e))}</details>
         <div class="row"><button class="btn" data-load="${e.id}">⚡ Armar esta solución en el banco</button><button class="btn ghost" data-practice="${e.id}">🧪 Practicar este circuito</button></div>
         <h4>Preguntas del profesor</h4>${qaList(e.qs)}
       </article>`).join('');
@@ -180,5 +184,5 @@
       <div class="grid">${EQUIP_INFO.map(e => `<figure class="card eqcard"><img src="img/${e[1]}" alt="${e[0]}" loading="lazy"><figcaption><b>${e[0]}</b><p>${e[2]}</p></figcaption></figure>`).join('')}</div></div>`;
   }
 
-  G.Study = { ladder, wiringTable, studyHTML, equipHTML, GENERAL_QS, EQUIP_INFO, qaList };
+  G.Study = { ladder, wiringTable, stepsHTML, studyHTML, equipHTML, GENERAL_QS, EQUIP_INFO, qaList };
 })(window);

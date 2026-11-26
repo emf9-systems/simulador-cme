@@ -76,7 +76,11 @@
         c.wait(T + 2); c.expect(0, 0, 'Después de detener, nada vuelve a partir solo');
         c.deenergize(); c.expect(0, 0, 'Al bajar los automáticos se apaga todo');
       },
-      wiring: [['b1.P2', 'b1.S3'], ['b1.S4', 'k1.A1'], ['b1.P2', 'k1.13'], ['k1.14', 'k1.A1'], ['k1.A1', 'tm.A1'], ['k1.A1', 'tm.17'], ['tm.18', 'k2.A1']],
+      steps: [
+        { t: 'Partida de K1 con autorretención', d: 'Después del STOP va el START (NA) de la botonera 1 hacia A1 de K1. El contacto 13-14 de K1 va en paralelo con el START: cuando K1 se energiza, ese contacto lo mantiene encendido aunque sueltes el botón.', w: [['b1.P2', 'b1.S3'], ['b1.S4', 'k1.A1'], ['b1.P2', 'k1.13'], ['k1.14', 'k1.A1']] },
+        { t: 'Bobina del temporizador en paralelo con K1', d: 'El TEM se energiza junto con K1, así que empieza a contar los 10 s en el mismo momento en que parten los motores.', w: [['k1.A1', 'tm.A1']] },
+        { t: 'K2 a través del contacto 17-18', d: 'El 17-18 está cerrado mientras corre el tiempo: K2 (motor 2) funciona junto con K1. A los 10 s el 17-18 se abre y M2 se detiene, mientras M1 sigue.', w: [['k1.A1', 'tm.17'], ['tm.18', 'k2.A1']] }
+      ],
       ladder: [
         [{ k: 'PBNC', l: 'S0' }, { par: [[{ k: 'PBNO', l: 'S1' }], [{ k: 'NO', l: 'K1', s: '13-14' }]] }, { k: 'COIL', l: 'K1' }],
         [{ k: 'WIRE', l: 'desde K1 A1' }, { k: 'COIL', l: 'TEM', s: 'A1-A2' }],
@@ -110,7 +114,12 @@
         c.wait(T + 1); c.expect(null, 0, 'M2 sigue detenido');
         c.deenergize(); c.expect(0, 0, 'Al bajar los automáticos se apaga todo');
       },
-      wiring: [['q2.O1', 'k1.A1'], ['b1.P2', 'b1.S3'], ['b1.P2', 'k2.13'], ['k2.14', 'b1.S4'], ['b1.S4', 'tm.A1'], ['b1.S4', 'tm.17'], ['tm.18', 'k2.A1']],
+      steps: [
+        { t: 'K1 directo a la fase de mando', d: 'La bobina de K1 va entre FC1-OUT y el neutro (su A2 ya está conectado). Por eso M1 funciona apenas se suben los automáticos.', w: [['q2.O1', 'k1.A1']] },
+        { t: 'Partida de M2 con autorretención', d: 'Después del STOP va el START (NA). El 13-14 de K2 queda en paralelo con el START para mantener el pedido de M2 al soltar el botón.', w: [['b1.P2', 'b1.S3'], ['b1.P2', 'k2.13'], ['k2.14', 'b1.S4']] },
+        { t: 'Temporizador alimentado desde la autorretención', d: 'La bobina del TEM se conecta después del START / 13-14 de K2: empieza a contar cuando se pide M2.', w: [['b1.S4', 'tm.A1']] },
+        { t: 'K2 a través del contacto 17-18', d: 'K2 recibe fase por el 17-18. A los 15 s se abre, cae K2, se abre su 13-14 y el TEM queda sin tensión: se reinicia solo, listo para otra partida.', w: [['b1.S4', 'tm.17'], ['tm.18', 'k2.A1']] }
+      ],
       ladder: [
         [{ k: 'WIRE', l: 'fase mando' }, { k: 'COIL', l: 'K1' }],
         [{ k: 'PBNC', l: 'S0' }, { par: [[{ k: 'PBNO', l: 'S1' }], [{ k: 'NO', l: 'K2', s: '13-14' }]] }, { k: 'TNC', l: 'TEM', s: '17-18' }, { k: 'COIL', l: 'K2' }],
@@ -146,7 +155,12 @@
         c.press('stop'); c.expect(0, 0, 'DETENCIÓN apaga M2');
         c.deenergize(); c.expect(0, 0, 'Al bajar los automáticos se apaga todo');
       },
-      wiring: [['b1.P2', 'b1.S3'], ['b1.S4', 'k1.A1'], ['b1.P2', 'k1.13'], ['k1.14', 'k1.A1'], ['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1'], ['b1.P2', 'k3.R'], ['k3.U', 'k3.A1'], ['k3.A1', 'tm.A1'], ['k3.A1', 'tm.17'], ['tm.28', 'k2.A1'], ['k3.A2', 'tm.A2']],
+      steps: [
+        { t: 'Partida 1: K1 con autorretención', d: 'STOP → START de la botonera 1 → A1 de K1, con el 13-14 de K1 en paralelo con el START. Así M1 se pide por separado.', w: [['b1.P2', 'b1.S3'], ['b1.S4', 'k1.A1'], ['b1.P2', 'k1.13'], ['k1.14', 'k1.A1']] },
+        { t: 'Partida 2: K3 como relé auxiliar', d: 'El START de la botonera 2 (también después del único STOP) energiza K3. K3 se autorretiene con su contacto principal R3-U3, porque en este tablero los bornes "K3 13-14" son en realidad el 97-98 del térmico.', w: [['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1'], ['b1.P2', 'k3.R'], ['k3.U', 'k3.A1'], ['k3.A2', 'tm.A2']] },
+        { t: 'Temporizador en paralelo con K3', d: 'El TEM empieza a contar cuando se pide M2 y sigue energizado gracias a la autorretención de K3.', w: [['k3.A1', 'tm.A1']] },
+        { t: 'K2 a través del contacto 17-28', d: 'El 17-28 está abierto y se cierra cuando se cumplen los 20 s: M2 parte después del tiempo.', w: [['k3.A1', 'tm.17'], ['tm.28', 'k2.A1']] }
+      ],
       ladder: [
         [{ k: 'PBNC', l: 'S0' }, { par: [[{ k: 'PBNO', l: 'S1' }], [{ k: 'NO', l: 'K1', s: '13-14' }]] }, { k: 'COIL', l: 'K1' }],
         [{ k: 'WIRE', l: 'después de S0' }, { par: [[{ k: 'PBNO', l: 'S2' }], [{ k: 'NO', l: 'K3', s: 'R3-U3' }]] }, { k: 'COIL', l: 'K3' }],
@@ -182,7 +196,13 @@
         c.press('stop'); c.expect(0, 0, 'DETENCIÓN apaga M1');
         c.deenergize(); c.expect(0, 0, 'Al bajar los automáticos se apaga todo');
       },
-      wiring: [['b1.P2', 'b1.S3'], ['b1.S4', 'rt.95'], ['b1.P2', 'k1.13'], ['k1.14', 'rt.95'], ['rt.96', 'k1.A1'], ['b1.P2', 'rt.97'], ['rt.98', 'k3.A1'], ['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1'], ['b1.P2', 'k3.R'], ['k3.U', 'k3.A1'], ['k3.A1', 'tm.A1'], ['k3.A1', 'tm.17'], ['tm.18', 'k2.A1'], ['k3.A2', 'tm.A2']],
+      steps: [
+        { t: 'Partida de M1 protegida por el térmico', d: 'STOP → START de la botonera 1 (con el 13-14 de K1 en paralelo) → contacto 95-96 del térmico → A1 de K1. Si el térmico dispara, 95-96 se abre y M1 se detiene.', w: [['b1.P2', 'b1.S3'], ['b1.S4', 'rt.95'], ['b1.P2', 'k1.13'], ['k1.14', 'rt.95'], ['rt.96', 'k1.A1']] },
+        { t: 'Señal de falla: contacto 97-98', d: 'El 97-98 del térmico (bornes rotulados "K3 13-14" en el tablero) se cierra al disparar y energiza K3.', w: [['b1.P2', 'rt.97'], ['rt.98', 'k3.A1']] },
+        { t: 'Partida 2 en paralelo con la falla', d: 'El START de la botonera 2 queda en paralelo con el 97-98 para poder pedir M2 a mano.', w: [['b1.P2', 'b2.S3'], ['b2.S4', 'k3.A1']] },
+        { t: 'K3 se autorretiene', d: 'Con su contacto principal R3-U3, K3 "recuerda" la falla aunque se reponga el térmico, hasta que se pulse STOP.', w: [['b1.P2', 'k3.R'], ['k3.U', 'k3.A1'], ['k3.A2', 'tm.A2']] },
+        { t: 'Temporizador y K2 por el 17-18', d: 'El TEM va en paralelo con K3 y K2 recibe fase por el 17-18: M2 funciona 25 s después de la falla y se detiene.', w: [['k3.A1', 'tm.A1'], ['k3.A1', 'tm.17'], ['tm.18', 'k2.A1']] }
+      ],
       ladder: [
         [{ k: 'PBNC', l: 'S0' }, { par: [[{ k: 'PBNO', l: 'S1' }], [{ k: 'NO', l: 'K1', s: '13-14' }]] }, { k: 'NC', l: 'F1', s: '95-96' }, { k: 'COIL', l: 'K1' }],
         [{ k: 'WIRE', l: 'después de S0' }, { par: [[{ k: 'NO', l: 'F1', s: '97-98*' }], [{ k: 'PBNO', l: 'S2' }], [{ k: 'NO', l: 'K3', s: 'R3-U3' }]] }, { k: 'COIL', l: 'K3' }],
@@ -200,23 +220,41 @@
     }
   ];
 
-  // conexiones comunes a los 4 circuitos (alimentación, fuerza, luces, neutro de bobinas)
-  const BASE = [
-    ['f.F', 'q1.L1'], ['f.N', 'q1.L2'], ['f.F', 'q2.I1'], ['f.N', 'q2.I2'],
-    ['q1.R', 'k1.R'], ['q1.S', 'k1.S'], ['k1.R', 'k2.R'], ['k1.S', 'k2.S'],
-    ['k1.U', 'm1.a'], ['k1.V', 'm1.b'], ['k2.U', 'm2.a'], ['k2.V', 'm2.b'],
-    ['q2.O1', 'b1.P1'],
-    ['q2.O1', 'lp.RI'], ['lp.RO', 'q2.O2'], ['lp.AO', 'lp.RO'], ['lp.VO', 'lp.AO'],
-    ['k1.A2', 'q2.O2'], ['k2.A2', 'k1.A2'], ['tm.A2', 'k2.A2'],
-    ['lp.VI', 'k1.A1'], ['lp.AI', 'k2.A1']
+  // pasos comunes a los 4 circuitos (antes y después de los propios de cada circuito)
+  const BASE_BEFORE = [
+    { t: 'Alimentación de la fuerza', d: 'La fase (F) y el neutro (N) de la mesa entran a dos polos del automático tripolar Q1 (L1 y L2). Así, al bajarlo se cortan la fase y el neutro de los motores (requisito A).', w: [['f.F', 'q1.L1'], ['f.N', 'q1.L2']] },
+    { t: 'Alimentación del mando', d: 'F y N también entran al automático bipolar Q2: FC1 lleva la fase y FC2 el neutro del mando. Cada circuito queda con su propia protección.', w: [['f.F', 'q2.I1'], ['f.N', 'q2.I2']] },
+    { t: 'Fuerza del motor 1', d: 'R y S del tripolar van a las entradas R1 y S1 de K1. Las salidas U1 y V1 van a la ampolleta del motor 1. Así K1 corta fase y neutro del motor.', w: [['q1.R', 'k1.R'], ['q1.S', 'k1.S'], ['k1.U', 'm1.a'], ['k1.V', 'm1.b']] },
+    { t: 'Fuerza del motor 2', d: 'Se puentea R1 → R2 y S1 → S2 para alimentar K2. Sus salidas U2 y V2 van a la ampolleta del motor 2.', w: [['k1.R', 'k2.R'], ['k1.S', 'k2.S'], ['k2.U', 'm2.a'], ['k2.V', 'm2.b']] },
+    { t: 'Neutro del mando', d: 'El A2 de cada bobina (K1, K2, TEM) y la salida (OUT) de las tres luces piloto se unen al neutro de mando FC2-OUT.', w: [['k1.A2', 'q2.O2'], ['k2.A2', 'k1.A2'], ['tm.A2', 'k2.A2'], ['lp.RO', 'q2.O2'], ['lp.AO', 'lp.RO'], ['lp.VO', 'lp.AO']] },
+    { t: 'Luz piloto de energizado', d: 'La luz roja va entre la fase de mando (FC1-OUT) y el neutro: se enciende apenas se suben los automáticos.', w: [['q2.O1', 'lp.RI']] },
+    { t: 'Botón de detención', d: 'La fase de mando pasa primero por el STOP (NC) de la botonera 1. Todo lo que se conecte después de él (borne 12) se apaga al apretarlo.', w: [['q2.O1', 'b1.P1']] }
   ];
-  function solution(ex) {
-    const w = BASE.concat(ex.wiring);
-    if (w.some(p => p[0].startsWith('k3') || p[1].startsWith('k3'))) {
-      if (!w.some(p => p.includes('k3.A2'))) w.push(['k3.A2', 'tm.A2']);
-    }
-    return w.map(p => ({ a: p[0], b: p[1] }));
+  const BASE_AFTER = [
+    { t: 'Luces piloto de funcionamiento', d: 'La luz verde va en paralelo con la bobina de K1 (indica M1) y la ámbar en paralelo con la de K2 (indica M2). Encienden exactamente cuando su contactor está energizado.', w: [['lp.VI', 'k1.A1'], ['lp.AI', 'k2.A1']] }
+  ];
+  // graba las acciones del guion de prueba (para la demostración en el banco)
+  function demoActions(ex) {
+    let t = 0; const acts = [];
+    const c = {
+      get now() { return t; },
+      energize() { acts.push({ t, a: 'energize' }); },
+      deenergize() { acts.push({ t, a: 'deenergize' }); },
+      wait(sec) { t += sec; },
+      waitUntil(x) { if (x > t) t = x; },
+      press(role) { const t0 = t; acts.push({ t, a: 'press', role }); t += 0.5; return t0; },
+      fault() { acts.push({ t, a: 'fault' }); return t; },
+      reset() { acts.push({ t, a: 'reset' }); },
+      expect(m1, m2, text) { acts.push({ t, a: 'expect', m1, m2, text }); }
+    };
+    ex.script(c, ex.T);
+    return acts;
   }
+  const DEMO_ROLES = { start: 'b1.start', start1: 'b1.start', start2: 'b2.start', stop: 'b1.stop' };
+
+  function solutionSteps(ex) { return BASE_BEFORE.concat(ex.steps, BASE_AFTER); }
+  function solutionPairs(ex) { return [].concat(...solutionSteps(ex).map(s => s.w)); }
+  function solution(ex) { return solutionPairs(ex).map(p => ({ a: p[0], b: p[1] })); }
 
   /* ---------------- requisito A: corta fase y neutro ---------------- */
   const CONTROL_LOADS = ['k1', 'k2', 'k3', 'tm', 'lr', 'la', 'lv'];
@@ -234,10 +272,12 @@
       const u = a => [...new Set(a)].join(', ');
       return (f.length ? 'Sigue llegando FASE a: ' + u(f) + '. ' : '') + (n.length ? 'Sigue llegando NEUTRO a: ' + u(n) + '.' : '');
     };
+    const used = new Set(); wires.forEach(w => { used.add(w.a); used.add(w.b); });
+    const ctrlWired = used.has('q2.O1') && used.has('q2.O2'), powWired = ['q1.R', 'q1.S', 'q1.T'].filter(j => used.has(j)).length >= 2;
     const a1 = isolated(true, false, CONTROL_LOADS);
-    out.push({ ok: !a1.bad.length, text: 'Mando: al bajar el automático bipolar se cortan la fase Y el neutro de todo el mando', detail: a1.bad.length ? describe(a1.bad) + ' El mando (bobinas y luces) debe alimentarse solo desde FC1-OUT (fase) y FC2-OUT (neutro).' : '' });
+    out.push({ ok: !a1.bad.length && ctrlWired, text: 'Mando: al bajar el automático bipolar se cortan la fase Y el neutro de todo el mando', detail: a1.bad.length ? describe(a1.bad) + ' El mando (bobinas y luces) debe alimentarse solo desde FC1-OUT (fase) y FC2-OUT (neutro).' : !ctrlWired ? 'El mando todavía no está conectado a las salidas FC1-OUT y FC2-OUT del automático bipolar.' : '' });
     const a2 = isolated(false, true, ['m1', 'm2']);
-    out.push({ ok: !a2.bad.length, text: 'Fuerza: al bajar el automático tripolar se cortan la fase Y el neutro de los motores', detail: a2.bad.length ? describe(a2.bad) + ' La fuerza debe alimentarse desde las salidas R y S del automático tripolar.' : '' });
+    out.push({ ok: !a2.bad.length && powWired, text: 'Fuerza: al bajar el automático tripolar se cortan la fase Y el neutro de los motores', detail: a2.bad.length ? describe(a2.bad) + ' La fuerza debe alimentarse desde las salidas R y S del automático tripolar.' : !powWired ? 'La fuerza todavía no está conectada a dos salidas del automático tripolar (por ejemplo R y S).' : '' });
     return out;
   }
 
@@ -316,7 +356,7 @@
     return result;
   }
 
-  const Exercises = { EX, BASE, BUTTONS, LIGHTS, solution, check, checkA };
+  const Exercises = { EX, BUTTONS, LIGHTS, solution, solutionSteps, solutionPairs, demoActions, DEMO_ROLES, check, checkA };
   G.Exercises = Exercises;
   if (typeof module !== 'undefined') module.exports = Exercises;
 })(typeof window !== 'undefined' ? window : globalThis);

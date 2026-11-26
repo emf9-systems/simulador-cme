@@ -128,3 +128,21 @@ input[type=range] { width: 100%; }
 code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
 .benchLeft { min-width: 0; }
 .toolbar span { display: block; }
+
+.jack.flash .jring { stroke: #ff7a00; stroke-width: 6; animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { from { stroke-width: 3; } to { stroke-width: 8; } }
+.svgWrap { position: relative; }
+.caption { position: fixed; left: 16px; bottom: 16px; z-index: 30; max-width: min(760px, calc(100vw - 32px)); background: #18222cf2; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px; box-shadow: 0 6px 24px #0005; }
+.caption b { color: #ffd84a; }
+.caption[hidden] { display: none; }
+.player { background: #f1f6ff; border: 1px solid #b9cdf3; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.player .prog { height: 6px; background: #d6e2f7; border-radius: 3px; overflow: hidden; margin: 6px 0; }
+.player .prog i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: #fff; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+.seg button.on { background: var(--accent); color: #fff; }
+.timeup { background: #fff0e0; border: 1px solid #f3c48b; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.steps > li { margin-bottom: 8px; }
+
+.clock.late { color: var(--bad); animation: pulse2 1s infinite alternate; }
+@keyframes pulse2 { from { opacity: 1; } to { opacity: .45; } }

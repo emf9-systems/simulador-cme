@@ -84,8 +84,9 @@
       <p>Simula la interrogación: te toca uno de los 4 circuitos de la guía <b>"Ejercicios CADe_SIMU – Lab de CME"</b>. Lo armas con cables en el banco, ajustas el temporizador y pulsas <b>Verificar</b>. El simulador prueba solo tu circuito (energiza, aprieta los botones, espera los tiempos, simula la falla) y te dice qué cumple y qué no. Cuando funciona, el "profesor" te hace preguntas.</p>
       <div class="card hl">
         <h3>🎲 Interrogación al azar</h3>
-        <p>Circuito sorpresa, banco vacío y cronómetro. Sin ver la solución.</p>
+        <p>Circuito sorpresa, banco vacío y tiempo límite. La resolución solo se puede ver cuando se acaba el tiempo (o si terminas sin lograrlo).</p>
         <label class="chk"><input type="checkbox" id="optClean" checked> Empezar con el banco vacío (quita los cables actuales)</label>
+        <label>Tiempo límite <select id="optTime">${[10, 15, 20, 30, 45].map(m => `<option value="${m}"${m === 20 ? ' selected' : ''}>${m} minutos</option>`).join('')}</select></label>
         <div class="row"><button class="btn" id="btnRandom">Empezar interrogación</button></div>
       </div>
       <h3>O elige un circuito</h3>
@@ -99,42 +100,212 @@
 
   function startExam(id, clean, random) {
     const ex = X.EX.find(e => e.id === id);
+    stopPlayer();
+    const sel = document.getElementById('optTime');
+    const mins = sel ? parseInt(sel.value, 10) : (exam && exam.limit ? exam.limit / 60000 : 20);
     if (clean) { B.clearWires(); B.resetState(); }
-    exam = { ex, random, t0: Date.now(), tries: 0, ok: false, solution: false, qs: null, answers: {}, saved: false, result: null };
+    exam = { ex, random, t0: Date.now(), limit: mins * 60000, tries: 0, ok: false, solution: false, qs: null, answers: {}, saved: false, result: null, over: false };
     show('bench');
     renderExam();
-    addLog('Nueva tarea: ' + ex.title);
+    addLog('Nueva tarea (' + mins + ' min): ' + ex.title);
   }
 
-  function fmtTime(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-  setInterval(() => { const t = $('#examTime'); if (t && exam && !exam.done) t.textContent = fmtTime(Date.now() - exam.t0); }, 1000);
+  function fmtTime(ms) { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function clockTxt() {
+    if (!exam) return '';
+    if (exam.ok || exam.over) return '⏱ ' + fmtTime(exam.okTime || exam.endTime || 0);
+    return '⏳ ' + fmtTime(exam.limit - (Date.now() - exam.t0));
+  }
+  setInterval(() => {
+    if (!exam || exam.ok || exam.over) return;
+    const left = exam.limit - (Date.now() - exam.t0);
+    const t = $('#examTime'); if (t) { t.textContent = clockTxt(); t.classList.toggle('late', left < 60000); }
+    if (left <= 0) endAttempt('time');
+  }, 1000);
+
+  // se acabó el tiempo o la persona se rinde
+  function endAttempt(reason) {
+    if (!exam || exam.over) return;
+    exam.over = true; exam.overReason = reason; exam.endTime = Date.now() - exam.t0;
+    if (!exam.ok) {
+      exam.result = X.check(exam.ex.id, B.wires, B.state.tm.T);
+      if (exam.result.ok) { exam.ok = true; exam.okTime = exam.endTime; exam.qs = pickQuestions(exam.ex); }
+    }
+    if (!exam.ok) { exam.offer = true; addLog(reason === 'time' ? '⏰ Se acabó el tiempo.' : 'Terminaste el intento sin lograr el circuito.'); }
+    finish();
+    renderExam();
+  }
 
   function renderExam() {
     const card = $('#examCard');
     if (!exam) { card.hidden = true; return; }
     const e = exam.ex;
     card.hidden = false;
-    let html = `<div class="examHead"><h3>${exam.random ? '🎲 Interrogación' : '🧪 Práctica'} · Circuito ${e.n}</h3><span class="clock">⏱ <span id="examTime">${fmtTime(Date.now() - exam.t0)}</span></span></div>
-      <p><b>${esc(e.title)}</b></p><ul class="reqs small">${e.reqs.map(r => '<li>' + esc(r) + '</li>').join('')}</ul>
-      <p class="muted small">Usa las ampolletas "Motor 1" y "Motor 2" como motores. Ajusta el TEM antes de verificar.</p>
+    let html = `<div class="examHead"><h3>${exam.random ? '🎲 Interrogación' : '🧪 Práctica'} · Circuito ${e.n}</h3><span class="clock" id="examTime">${clockTxt()}</span></div>
+      <p><b>${esc(e.title)}</b></p><ul class="reqs small">${e.reqs.map(r => '<li>' + esc(r) + '</li>').join('')}</ul>`;
+    if (!exam.over && !exam.ok) {
+      html += `<p class="muted small">Usa las ampolletas "Motor 1" y "Motor 2" como motores. Ajusta el TEM antes de verificar. La resolución se ofrece solo al acabarse el tiempo.</p>
       <div class="row"><button class="btn" id="btnCheck">✔ Verificar mi circuito</button>
-      <button class="btn ghost small" id="btnSol">${exam.solArmed ? '¿Seguro? Clic otra vez' : '💡 Ver solución'}</button>
-      <button class="btn ghost small" id="btnEnd">Terminar</button></div>`;
-    if (exam.result) html += resultHTML(exam.result);
+      <button class="btn ghost small" id="btnGiveUp">${exam.giveArmed ? '¿Seguro? Clic otra vez' : '🏳 Terminar intento'}</button></div>`;
+    } else if (!exam.over && exam.ok) {
+      html += `<div class="row"><button class="btn small ghost" id="btnClose">Cerrar tarea</button></div>`;
+    }
+    const showResult = exam.result && !P;
+    if (showResult && !(exam.over && !exam.ok)) html += resultHTML(exam.result);
     if (exam.ok && exam.qs) html += questionsHTML();
+    if (exam.over && !exam.ok) {
+      if (P) html += playerHTML();
+      else if (exam.offer) html += `<div class="timeup"><b>${exam.overReason === 'time' ? '⏰ Se acabó el tiempo' : '🏳 Intento terminado'} y el circuito todavía no cumple.</b>
+        <p>¿Quieres ver la resolución? El simulador quita tus cables y arma la solución correcta solo, cable por cable, explicando cada paso. Al final hace una demostración de cómo funciona.</p>
+        <div class="row"><button class="btn" id="btnShowSol">▶ Sí, mostrar la resolución</button><button class="btn ghost small" id="btnRetry">↻ No, intentarlo de nuevo</button><button class="btn ghost small" id="btnClose">Cerrar</button></div></div>`;
+      if (showResult) html += '<p class="small muted">Así quedó tu circuito al terminar:</p>' + resultHTML(exam.result);
+    }
     card.innerHTML = html;
-    $('#btnCheck').addEventListener('click', doCheck);
-    $('#btnEnd').addEventListener('click', () => { finish(); exam = null; renderExam(); });
-    $('#btnSol').addEventListener('click', () => {
-      if (!exam.solArmed) { exam.solArmed = true; renderExam(); setTimeout(() => { if (exam && exam.solArmed) { exam.solArmed = false; renderExam(); } }, 3000); return; }
-      exam.solArmed = false; exam.solution = true;
-      B.setWires(X.solution(e)); B.setT(e.T);
-      addLog('Se armó la solución de referencia del circuito ' + e.n + '. Mira el diagrama en la pestaña Estudio.');
-      modal(`<h3>Solución · Circuito ${e.n}</h3><p>${esc(e.explain)}</p>${S.ladder(e.ladder)}<p class="small muted">Los cables ya quedaron armados en el banco y el TEM en ${e.T} s. Enciende la fuente, sube los automáticos y prueba.</p>`);
-      renderExam();
+    const on = (id, fn) => { const n = document.getElementById(id); if (n) n.addEventListener('click', fn); };
+    on('btnCheck', doCheck);
+    on('btnClose', () => { stopPlayer(); finish(); exam = null; renderExam(); });
+    on('btnGiveUp', () => {
+      if (!exam.giveArmed) { exam.giveArmed = true; renderExam(); setTimeout(() => { if (exam && exam.giveArmed) { exam.giveArmed = false; renderExam(); } }, 3000); return; }
+      endAttempt('gaveup');
     });
-    card.querySelectorAll('[data-ans]').forEach(b => b.addEventListener('click', () => { exam.answers[b.dataset.q] = b.dataset.ans; if (Object.keys(exam.answers).length === exam.qs.length) finish(); renderExam(); }));
+    on('btnShowSol', () => playResolution());
+    on('btnRetry', () => startExam(e.id, false, exam.random));
+    bindPlayer(card);
+    card.querySelectorAll('[data-ans]').forEach(b => b.addEventListener('click', () => { exam.answers[b.dataset.q] = b.dataset.ans; if (Object.keys(exam.answers).length === exam.qs.length) { exam.done = true; saveAnswers(); } renderExam(); }));
     card.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => { exam.shown = exam.shown || {}; exam.shown[b.dataset.show] = true; renderExam(); }));
+  }
+
+  /* ---------------- resolución animada ---------------- */
+  let P = null;
+  class Cancel extends Error { }
+  const caption = (title, body) => { const c = $('#caption'); c.hidden = false; c.innerHTML = '<b>' + esc(title) + '</b><br>' + esc(body); };
+  const hideCaption = () => { $('#caption').hidden = true; };
+
+  function sleep(ms) {
+    return new Promise((res, rej) => {
+      let left = ms, last = performance.now();
+      const f = now => {
+        if (!P || P.cancel) return rej(new Cancel());
+        const dt = now - last; last = now;
+        if (!P.paused) left -= dt * P.speed;
+        if (left <= 0 || (P.skip && P.phase === 'wire')) return res();
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+  }
+  // espera a que el tiempo simulado del banco llegue a t
+  function simUntil(t) {
+    return new Promise((res, rej) => {
+      const f = () => {
+        if (!P || P.cancel) return rej(new Cancel());
+        B.hold = P.paused;
+        B.speed = 2.5 * P.speed;
+        if (B.sim.time >= t) { B.hold = true; return res(); }
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+  }
+
+  function playerHTML() {
+    const total = P.steps.length, done = Math.min(P.i, total);
+    const pct = P.phase === 'done' ? 100 : P.phase === 'wire' ? Math.round(100 * done / (total + 2)) : Math.round(100 * (total + (P.phase === 'demo' ? 1 : 0)) / (total + 2));
+    let h = `<div class="player"><b>🎬 Resolución · Circuito ${P.ex.n}</b><div class="prog"><i style="width:${pct}%"></i></div>
+      <p class="small"><b>${esc(P.title || '')}</b><br>${esc(P.body || '')}</p>`;
+    if (P.phase !== 'done') {
+      h += `<div class="row"><button class="btn small" id="pPause">${P.paused ? '▶ Seguir' : '⏸ Pausar'}</button>
+        <span class="seg">${[1, 2, 4].map(v => `<button data-spd="${v}" class="${P.speed === v ? 'on' : ''}">×${v}</button>`).join('')}</span>
+        ${P.phase === 'wire' ? '<button class="btn small ghost" id="pSkip">⏭ Armar todo de una vez</button>' : ''}
+        <button class="btn small ghost" id="pStop">⏹ Detener</button></div>`;
+    } else {
+      h += `<p class="small">${esc(P.ex.explain)}</p>${S.ladder(P.ex.ladder)}
+        <div class="row"><button class="btn small" id="pAgain">↻ Ver de nuevo</button><button class="btn small ghost" id="pMine">↩ Volver a mis cables</button><button class="btn small ghost" id="pRetry">🧪 Practicar este circuito otra vez</button></div>
+        <details><summary class="small">Ver todos los pasos del armado</summary>${S.stepsHTML(P.steps)}</details>`;
+    }
+    return h + '</div>';
+  }
+  function bindPlayer(card) {
+    const on = (id, fn) => { const n = card.querySelector('#' + id); if (n) n.addEventListener('click', fn); };
+    on('pPause', () => { P.paused = !P.paused; B.hold = P.paused || P.phase !== 'demo' ? true : B.hold; renderExam(); });
+    card.querySelectorAll('[data-spd]').forEach(b => b.addEventListener('click', () => { P.speed = +b.dataset.spd; renderExam(); }));
+    on('pSkip', () => { P.skip = true; });
+    on('pStop', () => { stopPlayer(); renderExam(); });
+    on('pAgain', () => playResolution());
+    on('pMine', () => { const w = P.userWires; stopPlayer(); B.resetState(); B.setWires(w); addLog('Volviste a tus cables.'); renderExam(); });
+    on('pRetry', () => { stopPlayer(); startExam(exam.ex.id, true, exam.random); });
+  }
+  function stopPlayer() {
+    if (!P) return;
+    P.cancel = true; P = null;
+    B.locked = false; B.hold = false; B.speed = parseFloat($('#speed').value) || 1;
+    hideCaption();
+  }
+  function setStage(title, body) { P.title = title; P.body = body; caption(title, body); renderExam(); }
+
+  async function playResolution() {
+    const userWires = P ? P.userWires : B.wires.map(w => Object.assign({}, w));
+    stopPlayer();
+    const ex = exam.ex;
+    P = { ex, steps: X.solutionSteps(ex), i: 0, speed: 2, paused: false, phase: 'wire', userWires };
+    exam.solution = true;
+    try { const h = loadHistory(); if (h[exam.histIndex]) { h[exam.histIndex].solution = true; saveHistory(h); } } catch (e) { }
+    B.cancelPending(); B.locked = true;
+    try {
+      setStage('Resolución del circuito ' + ex.n, 'Se quitan tus cables y se reinician los equipos (fuente apagada y automáticos abajo). Siempre se cablea sin tensión.');
+      B.setWires([]); B.resetState(); B.hold = true;
+      await sleep(2200);
+      for (P.i = 0; P.i < P.steps.length; P.i++) {
+        const st = P.steps[P.i];
+        setStage('Paso ' + (P.i + 1) + ' de ' + P.steps.length + ' · ' + st.t, st.d);
+        await sleep(2600);
+        for (const w of st.w) {
+          const fast = P.skip;
+          B.addWireAnimated({ a: w[0], b: w[1] }, fast ? 1 : 1300 / P.speed);
+          await sleep(fast ? 0 : 1800);
+        }
+        await sleep(P.skip ? 0 : 900);
+      }
+      P.skip = false; P.phase = 'setup';
+      setStage('Ajustar el temporizador', 'La perilla TIME Y del TEM se lleva a ' + ex.T + ' s, el tiempo que pide el enunciado (requisito D).');
+      while (B.state.tm.T !== ex.T) { B.setT(B.state.tm.T + Math.sign(ex.T - B.state.tm.T)); await sleep(140); }
+      await sleep(1500);
+      setStage('Energizar', 'Selector de la mesa en On, y se suben el automático tripolar (fuerza) y el bipolar (mando). Se enciende la luz roja de energizado.');
+      await sleep(1200); B.state.bench.on = true; B.changed(); await sleep(900);
+      B.state.q1.on = true; B.changed(); await sleep(900);
+      B.state.q2.on = true; B.changed(); await sleep(2000);
+      P.phase = 'demo';
+      const acts = X.demoActions(ex), base = B.sim.time;
+      for (let k = 0; k < acts.length; k++) {
+        const a = acts[k];
+        const gap = base + a.t - B.sim.time;
+        if (gap > 1.5) setStage('Demostración · esperando ' + Math.round(gap) + ' s', 'El tiempo del banco corre acelerado (×' + (2.5 * P.speed) + ') para no esperar. Mira el arco amarillo del temporizador.');
+        await simUntil(base + a.t);
+        if (a.a === 'energize') continue;
+        if (a.a === 'deenergize') { setStage('Demostración · desenergizar', 'Se bajan los automáticos: se corta fase y neutro de mando y fuerza y todo se apaga.'); await sleep(1500); B.state.q1.on = false; B.state.q2.on = false; B.changed(); await sleep(1500); continue; }
+        if (a.a === 'press') {
+          const btn = X.DEMO_ROLES[a.role], name = X.BUTTONS[btn].name;
+          setStage('Demostración · se aprieta ' + name, a.role === 'stop' ? 'El STOP abre el circuito de mando: se pierde la autorretención.' : 'El START cierra mientras está apretado; la autorretención mantiene el contactor al soltarlo.');
+          await sleep(1000); X.BUTTONS[btn].set(B.state, true); B.changed(); await sleep(900); X.BUTTONS[btn].set(B.state, false); B.changed(); await sleep(500);
+          continue;
+        }
+        if (a.a === 'fault') { setStage('Demostración · falla del motor 1', 'Se dispara el relé térmico (botón FALLA): se abre 95-96 y se cierra 97-98.'); await sleep(1200); B.state.rt.trip = true; B.changed(); await sleep(600); continue; }
+        if (a.a === 'reset') { setStage('Demostración · reponer el térmico', 'Se aprieta RESET del relé térmico.'); await sleep(900); B.state.rt.trip = false; B.changed(); await sleep(600); continue; }
+        if (a.a === 'expect') {
+          const on = B.sim.on, okM = (a.m1 === null || !!on.m1 === !!a.m1) && (a.m2 === null || !!on.m2 === !!a.m2);
+          const st = 'M1 ' + (on.m1 ? 'encendido' : 'apagado') + ' · M2 ' + (on.m2 ? 'encendido' : 'apagado');
+          setStage((okM ? '✔ ' : '') + a.text, st);
+          await sleep(2600);
+        }
+      }
+      P.phase = 'done';
+      setStage('¡Listo! Así queda el circuito ' + ex.n, 'Los cables quedan armados en el banco y puedes probarlo tú: sube los automáticos y aprieta los botones. También puedes volver a tus cables para comparar.');
+      B.locked = false; B.hold = false; B.speed = parseFloat($('#speed').value) || 1;
+      setTimeout(() => { if (P && P.phase === 'done') hideCaption(); }, 7000);
+      renderExam();
+    } catch (err) {
+      if (!(err instanceof Cancel)) throw err;
+    }
   }
 
   function resultHTML(r) {
@@ -172,20 +343,28 @@
     exam.tries++;
     const r = X.check(exam.ex.id, B.wires, B.state.tm.T);
     exam.result = r;
-    if (r.ok && !exam.ok) { exam.ok = true; exam.okTime = Date.now() - exam.t0; exam.qs = pickQuestions(exam.ex); addLog('✅ El circuito ' + exam.ex.n + ' funciona. Ahora responde las preguntas del profesor.'); }
+    if (r.ok && !exam.ok) { exam.ok = true; exam.okTime = Date.now() - exam.t0; exam.qs = pickQuestions(exam.ex); finish(); addLog('✅ El circuito ' + exam.ex.n + ' funciona. Ahora responde las preguntas del profesor.'); }
     else if (!r.ok) addLog('Verificación ' + exam.tries + ': hay puntos por corregir (míralos en la tarjeta de la tarea).');
     renderExam();
   }
 
   function finish() {
     if (!exam || exam.saved) return;
-    exam.done = true; exam.saved = true;
-    exam.timeTxt = fmtTime(exam.okTime || (Date.now() - exam.t0));
-    const good = Object.values(exam.answers).filter(v => v === 'y').length;
+    exam.saved = true;
+    exam.timeTxt = fmtTime(exam.okTime || exam.endTime || (Date.now() - exam.t0));
     const h = loadHistory();
-    h.push({ date: new Date().toLocaleString('es-CL').slice(0, 16), n: exam.ex.n, ok: exam.ok, solution: exam.solution, time: exam.timeTxt, tries: exam.tries, qs: exam.qs ? good + '/' + exam.qs.length : '' });
+    exam.histIndex = h.length;
+    h.push({ date: new Date().toLocaleString('es-CL').slice(0, 16), n: exam.ex.n, ok: exam.ok, solution: exam.solution, time: exam.timeTxt, tries: exam.tries, qs: '' });
     saveHistory(h);
   }
+  function saveAnswers() {
+    if (!exam) return;
+    if (!exam.saved) finish();
+    const good = Object.values(exam.answers).filter(v => v === 'y').length;
+    const h = loadHistory();
+    if (h[exam.histIndex]) { h[exam.histIndex].qs = good + '/' + exam.qs.length; saveHistory(h); }
+  }
+
 
   /* ---------------- estudio, equipos, ayuda ---------------- */
   $('#studyView').innerHTML = S.studyHTML();

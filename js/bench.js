@@ -235,6 +235,7 @@
       this.gJacks.querySelectorAll('.jack').forEach(n => n.classList.toggle('used', !!used[n.dataset.id]));
     },
     onJack(id) {
+      if (this.locked) return;
       if (!this.pending) { this.pending = id; this.markPending(); return; }
       if (this.pending === id) { this.cancelPending(); return; }
       const a = this.pending, b = id;
@@ -256,7 +257,7 @@
       this.rubber.setAttribute('d', `M${A.x},${A.y} L${p.x},${p.y}`);
       this.rubber.setAttribute('stroke', this.color);
     },
-    removeWire(i) { this.pushUndo(); this.wires.splice(i, 1); this.rebuild(); },
+    removeWire(i) { if (this.locked) return; this.pushUndo(); this.wires.splice(i, 1); this.rebuild(); },
     pushUndo() { this.undo.push(JSON.stringify(this.wires)); if (this.undo.length > 100) this.undo.shift(); },
     undoLast() { if (!this.undo.length) return; this.wires = JSON.parse(this.undo.pop()); this.rebuild(); },
     clearWires() { if (!this.wires.length) return; this.pushUndo(); this.wires = []; this.rebuild(); },
@@ -264,6 +265,20 @@
       this.pushUndo();
       this.wires = list.map((w, i) => ({ a: w.a, b: w.b, color: w.color || this.autoColor(w) }));
       this.rebuild();
+    },
+    // agrega un cable dibujándolo de a poco (armado animado)
+    addWireAnimated(w, ms) {
+      this.wires.push({ a: w.a, b: w.b, color: w.color || this.autoColor(w) });
+      this.rebuild();
+      const g = this.gWires.lastChild;
+      [w.a, w.b].forEach(id => { const n = this.gJacks.querySelector('[data-id="' + id + '"]'); if (n) { n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), ms + 600); } });
+      if (!g || !g.animate) return;
+      g.querySelectorAll('.wshadow, .wcore').forEach(path => {
+        const L = path.getTotalLength();
+        path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+        const an = path.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+        an.onfinish = () => { path.style.strokeDasharray = ''; path.style.strokeDashoffset = ''; an.cancel(); };
+      });
     },
     autoColor(w) {
       const ids = w.a + ' ' + w.b;
@@ -303,7 +318,7 @@
       let last = performance.now();
       const tick = now => {
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
-        if (!this.paused) {
+        if (!this.paused && !this.hold) {
           let rem = dt * this.speed;
           while (rem > 1e-6) { const h = Math.min(0.05, rem); this.sim.step(h); rem -= h; }
           this.flushEvents();

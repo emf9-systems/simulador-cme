@@ -9,7 +9,7 @@ Simulador web de la mesa del laboratorio de CME (contactores K1-K3, temporizador
 - **Cables** entre bornes (varios por borne, como las bananas apilables). La simulación calcula qué bobinas y ampolletas quedan con fase y neutro; si unes fase con neutro salta el automático.
 - Selector de la fuente, automáticos, pulsadores START/STOP, parada de emergencia enclavable, perilla del temporizador, botón **FALLA** y **RESET** del relé térmico.
 - **Probador de tensión**: al pasar el mouse por un borne dice si llega fase, neutro o nada.
-- **Prueba práctica**: circuito al azar (o elegido), cronómetro y corrección automática que prueba el funcionamiento (requisitos A, B, C y D de la guía). Después, preguntas del profesor.
+- **Prueba práctica**: circuito al azar (o elegido), tiempo límite y corrección automática que prueba el funcionamiento (requisitos A, B, C y D de la guía). Después, preguntas del profesor. Si se acaba el tiempo (o terminas el intento) sin lograrlo, ofrece la **resolución animada**: arma los cables solo, uno por uno (×2 por defecto), explicando cada paso, y al final hace una demostración del funcionamiento.
 - **Estudio**: explicación de cada componente, diagrama de mando (escalera) y lista de conexiones de los 4 circuitos, preguntas probables y cómo hacerlo en CADe_SIMU.
 - **Equipos**: fotos reales de la mesa con lo que hace cada equipo.
 
