@@ -46,6 +46,7 @@ input[type=range] { width: 100%; }
 .lbl.big { font-size: 20px; font-weight: 700; }
 .lbl.light { fill: #f1f4f6; }
 .lbl.dark { fill: #26313b; }
+.lbl.ok { fill: #1a7f37; font-weight: 700; }
 .lbl.warn { fill: #c62828; font-weight: 700; }
 .lbl.start { text-anchor: start; }
 .cam rect { fill: #ffffff; stroke: #9aa3ab; }

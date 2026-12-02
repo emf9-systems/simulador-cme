@@ -64,12 +64,12 @@
   add('k3.A1', 1110, 360, COL.red, 'A1', 'Bobina de K3, borne A1.', 'K3 A1');
   add('k3.A2', 1110, 410, COL.black, 'A2', 'Bobina de K3, borne A2.', 'K3 A2');
   // Junto a K3 hay 4 bornes: los 2 de arriba son el 97-98 del relé térmico y los 2 de abajo el 13-14 de K3.
-  add('rt.97', 1060, 465, COL.black, '97', 'Relé térmico, contacto NA 97-98 (par de arriba junto a K3): abierto normalmente, se CIERRA cuando el térmico dispara (falla del motor 1).', 'R.TERM 97');
-  add('rt.98', 1120, 465, COL.black, '98', 'Relé térmico, contacto NA 97-98 (otro extremo).', 'R.TERM 98');
-  const AUX = [['k3', 515, 'K3 13-14'], ['k2', 565, 'K2 13-14'], ['k1', 615, 'K1 13-14']];
+  add('rt.97', 1060, 465, COL.black, '13', 'Par de arriba, rotulado "K3 13-14", pero cableado al contacto NA 97-98 del relé térmico: abierto normalmente, se CIERRA cuando el térmico dispara (falla del motor 1).', 'K3 13-14 de arriba (= térmico 97) 13');
+  add('rt.98', 1120, 465, COL.black, '14', 'Par de arriba (= térmico 97-98), otro extremo.', 'K3 13-14 de arriba (= térmico 98) 14');
+  const AUX = [['k3', 515, 'K3 13-14 (bobina K3)'], ['k2', 565, 'K2 13-14'], ['k1', 615, 'K1 13-14']];
   AUX.forEach(([k, y, l]) => {
-    add(k + '.13', 1060, y, COL.black, '13', 'Contacto auxiliar NA (normalmente abierto) de ' + k.toUpperCase() + ': se cierra cuando la bobina está energizada. Sirve para la autorretención.', k.toUpperCase() + ' 13');
-    add(k + '.14', 1120, y, COL.black, '14', 'Contacto auxiliar NA de ' + k.toUpperCase() + ' (otro extremo).', k.toUpperCase() + ' 14');
+    add(k + '.13', 1060, y, COL.black, '13', 'Contacto auxiliar NA (normalmente abierto) de ' + k.toUpperCase() + ': se cierra cuando la bobina está energizada. Sirve para la autorretención.', (k === 'k3' ? 'K3 13-14 de abajo (bobina K3) 13' : k.toUpperCase() + ' 13'));
+    add(k + '.14', 1120, y, COL.black, '14', 'Contacto auxiliar NA de ' + k.toUpperCase() + ' (otro extremo).', k === 'k3' ? 'K3 13-14 de abajo (bobina K3) 14' : k.toUpperCase() + ' 14');
   });
   add('rt.95', 1060, 665, COL.black, '95', 'Relé térmico, contacto NC 95-96: cerrado normalmente, se ABRE cuando el térmico dispara (sobrecarga).', 'R.TERM 95');
   add('rt.96', 1120, 665, COL.black, '96', 'Relé térmico, contacto NC 95-96 (otro extremo).', 'R.TERM 96');
