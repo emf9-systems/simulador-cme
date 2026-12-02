@@ -28,4 +28,4 @@ Abre `index.html` en el navegador. No necesita instalar nada.
 | `tests/run.js` | Pruebas: `node tests/run.js` verifica que las soluciones de referencia pasan y que circuitos incorrectos fallan. |
 
 ## Fidelidad
-Ver la pestaña **Ayuda → "Qué tan fiel es"**: qué sale de las fotos y qué es supuesto (por ejemplo, los bornes rotulados K3 13-14 están cableados al 97-98 del relé térmico, igual que en la mesa real).
+Ver la pestaña **Ayuda → "Qué tan fiel es"**: qué sale de las fotos y qué es supuesto (por ejemplo, la segunda botonera y los números de bornes de la botonera).

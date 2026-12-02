@@ -154,8 +154,8 @@
       const label = (x, y, t, cls) => txt(grp, x, y, t, cls || 'lbl small dark');
       label(130, 365, 'K1', 'lbl dark start'); label(80, 460, 'K2', 'lbl dark start'); label(80, 630, 'TEM', 'lbl dark start');
       label(1135, 390, 'K3', 'lbl dark start');
-      label(1155, 468, 'K3 13-14', 'lbl small dark start'); label(1155, 484, '(= térmico 97-98)', 'lbl small warn start'); label(1155, 534, 'K2 13-14', 'lbl small dark start'); label(1155, 594, 'K1 13-14', 'lbl small dark start');
-      label(1155, 654, 'R.TERM 95-96', 'lbl small dark start');
+      label(1155, 469, 'R.TERM 97-98', 'lbl small dark start'); label(1155, 519, 'K3 13-14', 'lbl small dark start'); label(1155, 569, 'K2 13-14', 'lbl small dark start'); label(1155, 619, 'K1 13-14', 'lbl small dark start');
+      label(1155, 669, 'R.TERM 95-96', 'lbl small dark start');
       // riel DIN
       el('rect', { x: 150, y: 470, width: 880, height: 22, fill: '#9aa3ab' }, grp);
       // temporizador

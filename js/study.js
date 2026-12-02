@@ -118,7 +118,7 @@
     ['Automático bipolar (FC1 / FC2)', 'bipolar.jpg', 'Interruptor termomagnético de 2 polos. Protege el circuito de mando: FC1 lleva la fase y FC2 el neutro de mando.'],
     ['Tablero de contactores', 'tablero.jpg', 'Tres contactores S-T10 (K1, K2, K3) con sus bobinas (A1-A2), contactos principales (R-S-T → U-V-W) y un auxiliar NA 13-14 cada uno; el temporizador TEM (Y-Δ, bornes 17-18-28) y el relé térmico bajo K1 (95-96).'],
     ['Bobinas y entradas de los contactores', 'tablero_bobinas.jpg', 'A la izquierda, los bornes de bobina K1 (A2-A1), K2 y TEM. Arriba, las entradas R1-S1-T1, R2-S2-T2 y R3-S3-T3 de los contactos principales.'],
-    ['Contactos auxiliares', 'tablero_auxiliares.jpg', 'A la derecha del tablero: bobina de K3 (A1-A2) y los contactos K3 13-14, K2 13-14, K1 13-14 y R.TERM 95-96. Abajo, las salidas U-V-W. Ojo: los bornes rotulados K3 13-14 están cableados al 97-98 del relé térmico, así que K3 no tiene auxiliar disponible.'],
+    ['Contactos auxiliares', 'tablero_auxiliares.jpg', 'A la derecha del tablero: bobina de K3 (A1-A2) y, junto a K3, 4 bornes: los 2 de arriba son el 97-98 del relé térmico y los 2 de abajo el 13-14 de K3. Después vienen K2 13-14, K1 13-14 y R.TERM 95-96. Abajo, las salidas U-V-W.'],
     ['Temporizador TEM', 'temporizador.jpg', 'Temporizador estrella-triángulo: perilla TIME Y para el tiempo y TIME Y→Δ para la pausa. Bornes A1-A2 (bobina) y 17 (común), 18 (Y), 28 (Δ).'],
     ['Botonera START / STOP', 'botonera.jpg', 'Pulsador verde START (NA) y rojo STOP (NC), cada uno con sus dos bornes.'],
     ['Luces piloto', 'luces.jpg', 'Tres luces: roja, ámbar y verde, cada una con bornes IN y OUT. Encienden con 220 V entre sus bornes.'],
@@ -157,7 +157,7 @@
           <dt>Pulsador NA (START)</dt><dd>Cierra solo mientras se mantiene apretado. Por eso se necesita la autorretención.</dd>
           <dt>Pulsador NC (STOP) y parada de emergencia</dt><dd>Cerrados en reposo; abren al apretarlos. Van en serie al comienzo del mando.</dd>
           <dt>Autorretención</dt><dd>13-14 del contactor en paralelo con su pulsador de partida.</dd>
-          <dt>Relé térmico</dt><dd>Protección contra sobrecarga. 95-96 (NC) va en serie con la bobina del contactor; 97-98 (NA) se cierra al disparar y sirve como señal de falla. Se rearma con RESET. <b>En este tablero, el 97-98 está en los bornes rotulados "K3 13-14"</b> (están mal cableados), así que para autorretener K3 hay que usar uno de sus contactos principales.</dd>
+          <dt>Relé térmico</dt><dd>Protección contra sobrecarga. 95-96 (NC) va en serie con la bobina del contactor; 97-98 (NA) se cierra al disparar y sirve como señal de falla. Se rearma con RESET. En el tablero, el 97-98 son los 2 bornes de arriba junto a K3.</dd>
           <dt>Temporizador TEM (estrella-triángulo)</dt><dd>Bobina A1-A2; común 17; 17-18 cerrado durante el tiempo; 17-28 cerrado después del tiempo.${timerDiagram()}
             <b>Regla práctica:</b> "funciona <u>durante</u> un tiempo" → 17-18. "Funciona <u>después</u> de un tiempo" → 17-28.</dd>
           <dt>Automáticos</dt><dd>Interruptores termomagnéticos: protegen contra cortocircuito y sobrecarga y permiten cortar fase y neutro a la vez.</dd>
